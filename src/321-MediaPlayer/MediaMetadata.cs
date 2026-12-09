@@ -92,14 +92,25 @@ namespace _321_MediaPlayer
 
         public static MediaInfo Read(string path)
         {
-            string title = Path.GetFileNameWithoutExtension(path);
-            string artist = Directory.GetParent(path)?.Name ?? string.Empty;
+            string fileName = Path.GetFileNameWithoutExtension(path);
+            string title = fileName;
+            string artist = string.Empty;
             string album = string.Empty;
             string year = string.Empty;
             long duration = 0;
 
+            // Avant toute lecture de tag, le nom de fichier fournit un titre, un
+            // artiste et une année : les tags écrasent ces valeurs s'ils existent.
+            SplitFileName(fileName, ref title, ref artist, ref year);
+
+            if (artist.Length == 0)
+            {
+                artist = Directory.GetParent(path)?.Name ?? string.Empty;
+            }
+
             string fallbackTitle = title;
             string fallbackArtist = artist;
+            string fallbackYear = year;
 
             try
             {
@@ -132,10 +143,76 @@ namespace _321_MediaPlayer
 
             bool tagged = !string.Equals(title, fallbackTitle, StringComparison.Ordinal) ||
                           !string.Equals(artist, fallbackArtist, StringComparison.Ordinal) ||
-                          album.Length > 0 ||
-                          year.Length > 0;
+                          !string.Equals(year, fallbackYear, StringComparison.Ordinal) ||
+                          album.Length > 0;
 
             return new MediaInfo(path, title, artist, album, year, duration, bytes, tagged);
+        }
+
+        /// <summary>
+        /// Déduit titre, artiste et année d'un nom de fichier quand les tags manquent :
+        /// « 07 - Artiste - Titre (1998) » donne « Titre », « Artiste » et « 1998 ».
+        /// </summary>
+        private static void SplitFileName(string fileName, ref string title, ref string artist, ref string year)
+        {
+            string working = fileName.Trim();
+            int prefix = 0;
+
+            while (prefix < working.Length && (char.IsDigit(working[prefix]) || working[prefix] == ' '))
+            {
+                prefix++;
+            }
+
+            // Numéro de piste en tête : « 07 - », « 07. », « 07_ ».
+            if (prefix > 0 && prefix < working.Length && working[prefix] is '-' or '.' or '_')
+            {
+                working = working[(prefix + 1)..].Trim();
+            }
+
+            int separator = working.IndexOf(" - ", StringComparison.Ordinal);
+
+            // Convention « Artiste - Titre » : le premier séparateur découpe le nom.
+            if (separator > 0 && separator + 3 < working.Length)
+            {
+                artist = working[..separator].Trim();
+                working = working[(separator + 3)..].Trim();
+            }
+
+            year = FindYear(working);
+
+            if (year.Length == 4)
+            {
+                working = working.Replace($"({year})", " ", StringComparison.Ordinal)
+                                 .Replace($"[{year}]", " ", StringComparison.Ordinal)
+                                 .Trim()
+                                 .TrimEnd('-', '_', '.', ' ');
+            }
+
+            if (working.Length > 0)
+            {
+                title = working;
+            }
+        }
+
+        private static string FindYear(string value)
+        {
+            for (int index = 0; index + 4 <= value.Length; index++)
+            {
+                if (!char.IsDigit(value[index]) || !int.TryParse(value.AsSpan(index, 4), out int year))
+                {
+                    continue;
+                }
+
+                bool startsToken = index == 0 || !char.IsDigit(value[index - 1]);
+                bool endsToken = index + 4 == value.Length || !char.IsDigit(value[index + 4]);
+
+                if (startsToken && endsToken && year >= 1900 && year <= 2099)
+                {
+                    return value.Substring(index, 4);
+                }
+            }
+
+            return string.Empty;
         }
 
         public static string FormatDuration(long milliseconds)
