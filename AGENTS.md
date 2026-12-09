@@ -98,6 +98,19 @@ travailler attendue.
   fichiers, réglages) : lecture seule.
 - Configuration locale dans `%APPDATA%\321-MediaPlayer\settings.json`
   (`AppSettings.cs`) ; ne jamais versionner ce fichier.
+- a chaque issue faite créé un fichier .md dans doc/code/ qui explique tout le code ajouté/changer de manière convaincante
+Qu'est-ce que ça veut dire 'convaincant' ?
+Exemple avec le code suivant:
+pos = Math.Clamp(pos, 0, Screen.Width - ship.Width);
+
+Une explication convaincante serait:
+
+    On assure que le vaisseau ne sort pas de l'écran ni à gauche ni à droite. Clamp ça retourne une valeur qui est entre les deux bornes. Ici c'est entre zéro pour le bord gauche et la largeur de l'écran pour le bord droite. On enlève encore la largeur du vaisseau à droite, parce que si la coordonnée du vaisseau est tout à droite, il va être dessiné en dehors de l'écran.
+
+Tandis qu'une explication non convaincante serait:
+
+    On envoie les valeurs positions, largeur d'écran et largeur du vaisseau à la méthode Clamp et on stocke le résultat dans la variable pos
+
 
 ## 5. Tests et vérification
 
