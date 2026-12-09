@@ -57,3 +57,7 @@ CodeCoverage/
 *.VisualState.xml
 TestResult.xml
 nunit-*.xml
+
+# Réglages locaux et fichiers de travail personnels (AGENTS.md §8) : jamais versionnés
+*.user
+.freebuff/
