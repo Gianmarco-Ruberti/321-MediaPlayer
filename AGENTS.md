@@ -76,20 +76,8 @@ travailler attendue.
 - Ne pas fermer ni réaffecter une issue sans demande explicite.
 - Une PR qui corrige un bug référence l'issue (`Fixes #123`).
 
-## 4. Maquettes
 
-- Les maquettes de chaque page/US sont réalisées dans le **designer** (outil de
-  maquettage, ex. Adobe XD), comme pour le commit
-  `feat(designer): création du visuelle de chaque page pour les maquettes des US`.
-- Lorsqu'elles sont exportées dans le dépôt : dossier `Doc/maquettes/`, **SVG
-  source** et **PNG** rendu.
-- Tailles de référence : **1200 × 750** pour un écran, **1000 × 620** pour une
-  boîte de dialogue ou un aperçu compact.
-- Nommage des exports en **kebab-case** : `parametres.svg`, `parametres.png`.
-- Toute US qui parle d'un écran, d'un état ou d'un parcours visible doit avoir une
-  maquette correspondante, intégrée dans l'issue.
-
-## 5. Code
+## 4. Code
 
 - Stack : **.NET 8**, **WinForms**, **C#** (`net8.0-windows`,
   `<UseWindowsForms>true</UseWindowsForms>`, `Nullable` activé).
@@ -111,7 +99,7 @@ travailler attendue.
 - Configuration locale dans `%APPDATA%\321-MediaPlayer\settings.json`
   (`AppSettings.cs`) ; ne jamais versionner ce fichier.
 
-## 6. Tests et vérification
+## 5. Tests et vérification
 
 - Il n'y a pas encore de projet de test : la vérification minimale est la
   compilation et un lancement manuel de l'application.
@@ -129,18 +117,16 @@ travailler attendue.
   `describe` / `it` en anglais, et ils doivent passer.
 - Rapporter honnêtement ce qui a été vérifié et ce qui n'a pas pu l'être.
 
-## 7. Documentation
+## 6. Documentation
 
 - Cahier des charges : `Doc/cdc-bitruisseau.docx`.
 - Rapport : `Doc/README.md` (présentation, objectifs produit et pédagogiques,
   analyse fonctionnelle, architecture, bilan des US, utilisation de l'IA).
-- État des US restantes : `Doc/US-restantes.md` (tableau de couverture du CdC et
-  description des US 14 à 17).
-- Le `Doc/README.md` et le `Doc/US-restantes.md` restent à jour au fil du travail
+- Le `Doc/README.md` reste à jour au fil du travail
   (structure, lancement, objectifs produit, état des US).
 - Les documents restent dans `Doc/` ; ne pas les déplacer sans demande.
 
-## 8. Fichiers sensibles
+## 7. Fichiers sensibles
 
 - Ne **jamais** versionner : `.env*`, données d'assistants (`.freebuff/`), fichiers
   locaux de Visual Studio (`.vs/`, `*.csproj.user`), artefacts compilés (`bin/`,
@@ -149,7 +135,7 @@ travailler attendue.
 - `AGENTS.md` est **versionné** : il reste suivi par Git et ne doit pas figurer
   dans `.gitignore`, pour que ces conventions s'appliquent à tous les agents.
 
-## 9. Résumé express
+## 8. Résumé express
 
 1. Je ne touche pas à `main` ; je pars de `develop` ou d'une branche `type/…`.
 2. Je ne fais que ce qui est demandé, pour l'issue concernée.
