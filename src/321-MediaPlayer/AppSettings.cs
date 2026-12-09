@@ -112,9 +112,9 @@ namespace _321_MediaPlayer
         }
 
         /// <summary>
-        /// Mémorise l'identité du pair (nom et port).
+        /// Mémorise l'identité du pair (nom).
         /// </summary>
-        public static void SavePeer(string name, int port)
+        public static void SavePeer(string name)
         {
             PeerName = name;
             Save();

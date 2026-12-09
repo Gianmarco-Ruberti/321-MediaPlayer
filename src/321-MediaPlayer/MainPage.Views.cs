@@ -25,7 +25,6 @@ namespace _321_MediaPlayer
         private Button _btnRefresh = null!;
 
         private TextBox _txtPeerName = null!;
-        private NumericUpDown _numPeerPort = null!;
         private Label _labelPeerStatus = null!;
         private Label _labelNoPeers = null!;
         private DataGridView _dgvPeers = null!;
@@ -267,10 +266,11 @@ namespace _321_MediaPlayer
                 return;
             }
 
-            int port = (int)_numPeerPort.Value;
-            AppSettings.SavePeer(name, port);
+            AppSettings.SavePeer(name);
 
-            _labelPeerStatus.Text = $"Identité enregistrée : {name} (port {port}).";
+            // Aucun socket n'est encore en place (US 14 à 17, maquettes) : l'identité
+            // enregistrée est celle que publiera le pair, sans redémarrage de l'application.
+            _labelPeerStatus.Text = $"Identité active : {name}.";
         }
 
         private void SearchPeers()
