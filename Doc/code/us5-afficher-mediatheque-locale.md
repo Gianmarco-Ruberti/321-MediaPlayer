@@ -140,24 +140,55 @@ passer, d'où le test `query.Length > 0` avant le `Contains`.
 `MediaMetadata.Read` part systématiquement des valeurs tirées du chemin :
 
 ```csharp
-string title = Path.GetFileNameWithoutExtension(path);
-string artist = Directory.GetParent(path)?.Name ?? string.Empty;
+string fileName = Path.GetFileNameWithoutExtension(path);
+string title = fileName;
+string artist = string.Empty;
 string album = string.Empty;
 string year = string.Empty;
 long duration = 0;
+
+SplitFileName(fileName, ref title, ref artist, ref year);
+
+if (artist.Length == 0)
+{
+    artist = Directory.GetParent(path)?.Name ?? string.Empty;
+}
 ```
 
-Titre = nom de fichier sans extension, artiste = nom du dossier parent. L'ordre
-est important : ces valeurs servent de repli, puis la lecture des métadonnées
-les écrase si elle trouve mieux. Un fichier sans tag reste donc lisible et
-identifiable, ce qui est le cas de beaucoup de fichiers téléchargés ou
-personnels.
+L'ordre est important : ces valeurs servent de repli, puis la lecture des
+métadonnées les écrase si elle trouve mieux. Un fichier sans tag reste donc
+lisible et identifiable, ce qui est le cas de beaucoup de fichiers téléchargés
+ou personnels.
 
-L'artiste de repli est le dossier parent, et non le nom de fichier : avec
-l'arborescence produite par l'import (`<artiste>/<album>/fichier.mp3`), le
-dossier parent porte une information plus utile que « 01 - intro ». C'est un
-écart assumé avec la lettre du critère 2, qui parle du nom de fichier pour
-toutes les colonnes (voir « Écart avec le critère 2 » plus bas).
+### Le nom de fichier comme source — `SplitFileName`
+
+```csharp
+private static void SplitFileName(string fileName, ref string title, ref string artist, ref string year)
+```
+
+Le repli ne se contente pas de reprendre le nom brut. Il applique deux
+conventions très répandues :
+
+- le numéro de piste en tête (`07 - `, `07. `, `07_`) est retiré avant tout le
+  reste, sans quoi il deviendrait le début du titre ;
+- le premier ` - ` sépare l'artiste du titre, ce qui couvre les noms du type
+  `Artiste - Titre.mp3`.
+
+Une année à quatre chiffres entre 1900 et 2099 est ensuite cherchée dans ce qui
+reste (`FindYear`), avec la contrainte d'être un nombre isolé : « 2001 : l'odyssée »
+donnera bien 2001, mais un numéro de catalogue comme « 12345 » ne sera pas
+découpé en « 2345 ». Quand elle est trouvée encadrée de parenthèses ou de
+crochets, elle est retirée du titre pour ne pas l'afficher deux fois
+(« Titre (1998) » → titre « Titre », année « 1998 »).
+
+Si aucun ` - ` n'est présent, le titre reste le nom de fichier nettoyé du
+numéro de piste et l'artiste retombe sur le dossier parent : avec
+l'arborescence produite par l'import (`<artiste>/<album>/fichier.mp3`), ce
+dossier porte alors une information plus utile que rien du tout.
+
+Ce repli est calculé **avant** l'ouverture du fichier. Les tags ne remplacent
+que les champs qu'ils renseignent réellement : un MP3 dont seul le titre est
+tagué conserve l'artiste et l'année déduits du nom.
 
 ### Les tags MP3
 
@@ -201,20 +232,13 @@ Aucun accès disque n'est protégé par un `try` unique : les tags d'un côté, 
 taille de l'autre. Un fichier dont le tag est corrompu peut encore afficher sa
 taille, et inversement.
 
-### Écart avec le critère 2
+### Ce que le repli ne peut pas deviner
 
-Le critère demande que chaque colonne se rabatte sur le nom de fichier. Dans le
-code :
-
-- TITRE : oui, c'est exactement le repli ;
-- ARTISTE : le repli est le **dossier parent** (choix expliqué ci-dessus) ;
-- ANNÉE : pas de repli, la colonne reste vide quand le tag est absent ; le nom
-  de fichier n'est jamais analysé pour en extraire « 1998 » ou « (2001) ».
-
-Ce n'est donc pas une extraction de métadonnées « depuis le nom de fichier »
-mais un simple héritage de chemin. L'écart est documenté ici et non corrigé :
-le corriger suppose de décider d'une convention de nommage, ce qui n'est pas
-tranché par l'issue.
+Le nom de fichier ne dit rien de la durée ni de la taille : ces deux colonnes
+viennent toujours du fichier lui-même (en-tête audio, taille sur disque). Un
+nom sans séparateur ni année ne produit ni artiste ni année, et l'artiste
+retombe alors sur le dossier parent. Rien n'est inventé : une colonne sans
+information reste vide plutôt que remplie d'une valeur fausse.
 
 ---
 
@@ -374,15 +398,18 @@ Aucun tri par clic sur un en-tête : les colonnes sont déclarées
    immédiatement dans la grille, sans action.
 2. Vérifier le MP3 : TITRE, ARTISTE et ANNÉE viennent des tags ; DURÉE et
    TAILLE sont remplies.
-3. Vérifier le fichier non tagué : le titre est le nom de fichier, l'artiste le
-   dossier parent, l'année est vide, la durée « — » si le format n'est pas
+3. Vérifier un fichier non tagué nommé `07 - Artiste - Titre (1998).mp3` : le
+   titre affiché est « Titre », l'artiste « Artiste », l'année « 1998 », sans
+   le numéro de piste ni l'année entre parenthèses dans le titre.
+4. Vérifier un fichier non tagué au nom quelconque : titre = nom de fichier,
+   artiste = dossier parent, année vide, durée « — » si le format n'est pas
    analysé.
-4. Comparer la durée affichée au temps réel du lecteur : même valeur en `m:ss`.
-5. Vérifier la taille d'un fichier dans l'explorateur Windows : même valeur,
+5. Comparer la durée affichée au temps réel du lecteur : même valeur en `m:ss`.
+6. Vérifier la taille d'un fichier dans l'explorateur Windows : même valeur,
    même unité (Ko/Mo).
-6. Configurer un dossier vide : la grille disparaît et « Aucun média dans ce
+7. Configurer un dossier vide : la grille disparaît et « Aucun média dans ce
    dossier » s'affiche au centre ; la barre d'état indique « aucun média
    trouvé ».
-7. Taper une recherche sans résultat : le message devient « Aucun résultat ».
-8. Supprimer un fichier pendant que l'application tourne, cliquer sur
+8. Taper une recherche sans résultat : le message devient « Aucun résultat ».
+9. Supprimer un fichier pendant que l'application tourne, cliquer sur
    « Rafraîchir » : la ligne disparaît.
