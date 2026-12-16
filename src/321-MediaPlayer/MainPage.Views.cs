@@ -27,7 +27,6 @@ namespace _321_MediaPlayer
         private TextBox _txtPeerName = null!;
         private Label _labelPeerStatus = null!;
         private Label _labelNoPeers = null!;
-        private DataGridView _dgvPeers = null!;
 
         private Label _labelSettingsPath = null!;
         private Label _labelSettingsNote = null!;
@@ -43,11 +42,9 @@ namespace _321_MediaPlayer
             BuildActionBarExtras();
             BuildNetworkView();
             BuildSettingsView();
-            BuildRemoteView();
 
             panelMain.Controls.Add(_viewNetwork);
             panelMain.Controls.Add(_viewSettings);
-            panelMain.Controls.Add(_viewRemote);
         }
 
         private void BuildActionBarExtras()
@@ -113,16 +110,6 @@ namespace _321_MediaPlayer
             search.Click += (_, _) => SearchPeers();
             _viewNetwork.Controls.Add(search);
 
-            _dgvPeers = CreateGrid();
-            _dgvPeers.Location = new Point(26, 268);
-            _dgvPeers.Size = new Size(918, 340);
-            _dgvPeers.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom;
-            _dgvPeers.Columns.Add(CreateColumn("NOM", 320));
-            _dgvPeers.Columns.Add(CreateColumn("MÉDIAS", 120));
-            _dgvPeers.Columns.Add(CreateColumn("STATUT", 180));
-            _dgvPeers.Visible = false;
-            _viewNetwork.Controls.Add(_dgvPeers);
-
             _labelNoPeers = new Label
             {
                 Location = new Point(26, 268),
@@ -134,12 +121,6 @@ namespace _321_MediaPlayer
                 Text = "Aucun pair détecté"
             };
             _viewNetwork.Controls.Add(_labelNoPeers);
-
-            BuildShareMockup(_viewNetwork);
-
-            _dgvPeers.CellDoubleClick += OnPeerDoubleClicked;
-
-            ShowDemoPeers();
         }
 
         private void BuildSettingsView()
@@ -197,7 +178,6 @@ namespace _321_MediaPlayer
         {
             _viewNetwork.Visible = false;
             _viewSettings.Visible = false;
-            _viewRemote.Visible = false;
 
             panelActionBar.Visible = true;
             panelLibrary.Visible = true;
@@ -211,7 +191,6 @@ namespace _321_MediaPlayer
             panelActionBar.Visible = false;
             panelLibrary.Visible = false;
             _viewSettings.Visible = false;
-            _viewRemote.Visible = false;
 
             _viewNetwork.Visible = true;
             _viewNetwork.BringToFront();
@@ -224,7 +203,6 @@ namespace _321_MediaPlayer
             panelActionBar.Visible = false;
             panelLibrary.Visible = false;
             _viewNetwork.Visible = false;
-            _viewRemote.Visible = false;
 
             _labelSettingsPath.Text = _pendingFolder ?? AppSettings.MediaFolder ?? "Aucun dossier sélectionné";
 
@@ -268,18 +246,18 @@ namespace _321_MediaPlayer
 
             AppSettings.SavePeer(name);
 
-            // Aucun socket n'est encore en place (US 14 à 17, maquettes) : l'identité
-            // enregistrée est celle que publiera le pair, sans redémarrage de l'application.
+            // Aucun socket n'est encore en place (US 14 à 17 non implémentées) :
+            // l'identité enregistrée est celle que publiera le pair, sans redémarrage
+            // de l'application.
             _labelPeerStatus.Text = $"Identité active : {name}.";
         }
 
         private void SearchPeers()
         {
-            ShowDemoPeers();
-
-            _labelPeerStatus.Text = DemoPeers.Count == 0
-                ? "Maquette : recherche terminée, aucun pair de démonstration."
-                : $"Maquette : recherche terminée — {DemoPeers.Count} pair(s) de démonstration affiché(s).";
+            // La découverte des pairs (US 14) n'est pas encore implémentée : aucun
+            // résultat réel ne peut être affiché.
+            _labelNoPeers.Visible = true;
+            _labelPeerStatus.Text = "Aucun pair détecté.";
         }
 
         // ------------------------------------------------------------------
