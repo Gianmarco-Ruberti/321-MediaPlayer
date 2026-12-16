@@ -150,8 +150,9 @@ private void SavePeerIdentity()
 
     AppSettings.SavePeer(name);
 
-    // Aucun socket n'est encore en place (US 14 à 17, maquettes) : l'identité
-    // enregistrée est celle que publiera le pair, sans redémarrage de l'application.
+    // Aucun socket n'est encore en place (US 14 à 17 non implémentées) :
+    // l'identité enregistrée est celle que publiera le pair, sans redémarrage
+    // de l'application.
     _labelPeerStatus.Text = $"Identité active : {name}.";
 }
 ```
