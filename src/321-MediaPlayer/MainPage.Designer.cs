@@ -149,9 +149,9 @@ namespace _321_MediaPlayer
             this.panelActionBar.BackColor = Color.FromArgb(31, 31, 34);
 
             this.panelSearch = new Panel();
-            this.panelSearch.Location = new Point(580, 12);
+            this.panelSearch.Location = new Point(456, 12);
             this.panelSearch.Size = new Size(260, 32);
-            this.panelSearch.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            this.panelSearch.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             this.panelSearch.BackColor = Color.FromArgb(42, 42, 46);
 
             this.txtSearch = new TextBox();
@@ -168,7 +168,7 @@ namespace _321_MediaPlayer
             this.btnImport = new Button();
             this.btnImport.Location = new Point(848, 12);
             this.btnImport.Size = new Size(112, 32);
-            this.btnImport.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+            this.btnImport.Anchor = AnchorStyles.Top | AnchorStyles.Left;
             this.btnImport.BackColor = Color.FromArgb(139, 92, 246);
             this.btnImport.ForeColor = Color.White;
             this.btnImport.FlatStyle = FlatStyle.Flat;

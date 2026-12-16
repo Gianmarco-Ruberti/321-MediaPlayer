@@ -49,12 +49,24 @@ namespace _321_MediaPlayer
 
         private void BuildActionBarExtras()
         {
-            panelSearch.Location = new Point(456, 12);
-
             _btnRefresh = CreateButton("Rafraîchir", new Point(728, 12), new Size(108, 32), CardBackColor, StrongColor);
             _btnRefresh.Click += (_, _) => RefreshLibrary();
 
             panelActionBar.Controls.Add(_btnRefresh);
+
+            panelActionBar.Resize += (_, _) => LayoutActionBar();
+            LayoutActionBar();
+        }
+
+        // Les contrôles de la barre d'actions sont placés à partir de la largeur réelle :
+        // un ancrage à droite calculé avant l'affichage les repoussait hors de la fenêtre.
+        private void LayoutActionBar()
+        {
+            int right = panelActionBar.ClientSize.Width - 20;
+
+            btnImport.Left = right - btnImport.Width;
+            _btnRefresh.Left = btnImport.Left - 12 - _btnRefresh.Width;
+            panelSearch.Left = _btnRefresh.Left - 12 - panelSearch.Width;
         }
 
         private void BuildNetworkView()
@@ -109,6 +121,8 @@ namespace _321_MediaPlayer
             Button search = CreateButton("Rechercher", new Point(788, 224), new Size(156, 30), CardBackColor, StrongColor);
             search.Click += (_, _) => SearchPeers();
             _viewNetwork.Controls.Add(search);
+            _viewNetwork.Resize += (_, _) =>
+                search.Left = Math.Max(26, _viewNetwork.ClientSize.Width - 36 - search.Width);
 
             _labelNoPeers = new Label
             {
@@ -141,7 +155,7 @@ namespace _321_MediaPlayer
                 AutoEllipsis = true,
                 Location = new Point(26, 96),
                 Size = new Size(900, 22),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 Font = new Font("Segoe UI", 9.5F, FontStyle.Bold),
                 ForeColor = StrongColor,
                 Text = AppSettings.MediaFolder ?? "Aucun dossier sélectionné"
@@ -162,12 +176,19 @@ namespace _321_MediaPlayer
                 AutoSize = false,
                 Location = new Point(26, 176),
                 Size = new Size(900, 40),
-                Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 Font = new Font("Segoe UI", 8.5F),
                 ForeColor = MutedColor,
                 Text = "Le dossier choisi est appliqué dès l'enregistrement : la bibliothèque est relue sans redémarrer."
             };
             _viewSettings.Controls.Add(_labelSettingsNote);
+
+            _viewSettings.Resize += (_, _) =>
+            {
+                int width = Math.Max(200, _viewSettings.ClientSize.Width - 52);
+                _labelSettingsPath.Width = width;
+                _labelSettingsNote.Width = width;
+            };
         }
 
         // ------------------------------------------------------------------
@@ -358,7 +379,7 @@ namespace _321_MediaPlayer
             {
                 Location = location,
                 Size = size,
-                Anchor = AnchorStyles.Top | AnchorStyles.Right,
+                Anchor = AnchorStyles.Top | AnchorStyles.Left,
                 BackColor = backColor,
                 ForeColor = foreColor,
                 FlatStyle = FlatStyle.Flat,
